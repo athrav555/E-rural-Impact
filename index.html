@@ -1,0 +1,1108 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>E-Rural Impact — Prototype</title>
+    <style>
+         :root {
+            --bg: #f5f7fb;
+            --card: #fff;
+            --muted: #6b7280;
+            --accent: #0b61ff;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --glass: rgba(255, 255, 255, 0.6);
+            font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+        }
+        
+        html,
+        body {
+            height: 100%
+        }
+        
+        body {
+            margin: 0;
+            background: linear-gradient(180deg, #eef2ff 0%, var(--bg) 100%);
+            color: #0f172a
+        }
+        
+        .app {
+            max-width: 1100px;
+            margin: 18px auto;
+            padding: 18px
+        }
+        
+        header {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            justify-content: space-between
+        }
+        
+        h1 {
+            font-size: 22px;
+            margin: 0
+        }
+        
+        .top-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center
+        }
+        
+        button {
+            background: var(--accent);
+            color: white;
+            border: 0;
+            padding: 8px 12px;
+            border-radius: 9px;
+            cursor: pointer
+        }
+        
+        button.secondary {
+            background: transparent;
+            color: var(--accent);
+            border: 1px solid rgba(11, 97, 255, 0.15)
+        }
+        
+        .grid {
+            display: grid;
+            gap: 12px
+        }
+        
+        .dashboard-cards {
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            margin-top: 12px
+        }
+        
+        .card {
+            background: var(--card);
+            padding: 14px;
+            border-radius: 12px;
+            box-shadow: 0 5px 14px rgba(11, 97, 255, 0.06)
+        }
+        
+        .muted {
+            color: var(--muted)
+        }
+        
+        .small {
+            font-size: 13px
+        }
+        
+        .nav {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 12px
+        }
+        
+        .nav button {
+            background: transparent;
+            color: var(--muted);
+            border: 0;
+            padding: 8px;
+            border-radius: 9px
+        }
+        
+        .nav button.active {
+            background: var(--glass);
+            color: var(--accent);
+            border: 1px solid rgba(11, 97, 255, 0.08)
+        }
+        
+        main {
+            margin-top: 14px
+        }
+        
+        .list {
+            display: grid;
+            gap: 8px
+        }
+        
+        .row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px
+        }
+        
+        input,
+        select,
+        textarea {
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid #e6eef7;
+            width: 100%;
+            box-sizing: border-box
+        }
+        
+        label {
+            font-weight: 600;
+            font-size: 13px;
+            margin-bottom: 6px;
+            display: block
+        }
+        
+        .form {
+            display: grid;
+            gap: 8px
+        }
+        
+        .two {
+            grid-template-columns: 1fr 1fr
+        }
+        
+        .modal {
+            position: fixed;
+            left: 0;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            background: rgba(7, 12, 24, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 18px
+        }
+        
+        .modal .card {
+            max-width: 760px;
+            width: 100%
+        }
+        
+        .hidden {
+            display: none
+        }
+        
+        .chip {
+            padding: 6px 10px;
+            border-radius: 999px;
+            border: 1px solid #e6eef7;
+            background: white
+        }
+        
+        .kpi {
+            font-size: 22px;
+            font-weight: 700
+        }
+        
+        .smallmuted {
+            font-size: 12px;
+            color: var(--muted)
+        }
+        
+        .file-preview {
+            max-height: 120px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-right: 8px
+        }
+        
+        footer {
+            margin-top: 24px;
+            color: var(--muted);
+            font-size: 13px
+        }
+        
+        .danger {
+            background: linear-gradient(90deg, #ffefef, #fff);
+            border: 1px solid #ffd6d6;
+            color: var(--danger)
+        }
+        
+        .success {
+            background: linear-gradient(90deg, #f0fdf4, #fff);
+            border: 1px solid #d1fae5;
+            color: var(--success)
+        }
+        
+        .controls {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap
+        }
+        
+        @media (min-width:900px) {
+            .two {
+                grid-template-columns: 1fr 320px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app" id="app">
+        <header aria-label="Header">
+            <div>
+                <h1>E-Rural Impact <span class="smallmuted">prototype</span></h1>
+                <div class="smallmuted">Monitor roads, projects, farmers & budgets</div>
+            </div>
+            <div class="top-actions">
+                <div id="userBadge" class="chip smallmuted">Not logged in</div>
+                <button id="syncBtn" class="secondary">Sync (Offline: <span id="queueCount">0</span>)</button>
+                <button id="logoutBtn" class="hidden">Logout</button>
+            </div>
+        </header>
+
+        <!-- LOGIN / OTP -->
+        <section id="loginSection" class="card" aria-labelledby="loginTitle" style="margin-top:12px">
+            <h2 id="loginTitle">Login</h2>
+            <div style="display:grid;gap:8px;margin-top:8px">
+                <label for="identifier">Mobile / Aadhaar / Username</label>
+                <input id="identifier" placeholder="e.g. 91XXXXXXXXXX or 12-3456-..." />
+                <div class="row">
+                    <select id="roleSelect" aria-label="Choose role">
+            <option value="auto">Auto-detect role</option>
+            <option value="field">Field Officer</option>
+            <option value="admin">Admin</option>
+            <option value="citizen">Citizen</option>
+          </select>
+                    <button id="requestOtp">Request OTP</button>
+                </div>
+                <div id="otpArea" class="hidden">
+                    <label for="otp">Enter OTP (simulated)</label>
+                    <input id="otp" placeholder="123456" />
+                    <div class="controls">
+                        <button id="verifyOtp">Verify & Login</button>
+                        <button id="cancelOtp" class="secondary">Cancel</button>
+                    </div>
+                </div>
+                <div id="loginHint" class="smallmuted">You can pick a role or let the system auto-detect from identifier pattern.</div>
+            </div>
+        </section>
+
+        <!-- NAV -->
+        <nav class="nav" aria-label="Main navigation">
+            <button class="active" data-view="dashboard">Dashboard</button>
+            <button data-view="projects">Projects</button>
+            <button data-view="roads">Roads</button>
+            <button data-view="farmers">Farmers</button>
+            <button data-view="budget">Budget</button>
+            <button data-view="map">Map</button>
+            <button data-view="admin" id="adminNav" class="hidden">Admin</button>
+        </nav>
+
+        <main>
+            <!-- Dashboard -->
+            <section id="dashboardView" class="grid">
+                <div class="card">
+                    <div class="row">
+                        <div>
+                            <div class="smallmuted">Projects</div>
+                            <div class="kpi" id="projectsCount">0</div>
+                        </div>
+                        <div>
+                            <div class="smallmuted">Budget Used</div>
+                            <div class="kpi" id="budgetUsed">₹0</div>
+                        </div>
+                        <div>
+                            <div class="smallmuted">Open Farmer Claims</div>
+                            <div class="kpi" id="openClaims">0</div>
+                        </div>
+                    </div>
+                    <div class="dashboard-cards grid" style="margin-top:12px">
+                        <!-- cards -->
+                        <div class="card">
+                            <h3>Quick Add</h3>
+                            <div class="smallmuted">Add updates, issues or claims quickly</div>
+                            <div style="margin-top:10px;" class="controls">
+                                <button id="quickUpdate">Add Update</button>
+                                <button id="quickIssue" class="secondary">Report Issue</button>
+                                <button id="quickClaim" class="secondary">New Claim</button>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <h3>Map</h3>
+                            <p class="smallmuted">Open map to see project pins and measure paths</p>
+                            <div style="margin-top:10px">
+                                <button onclick="showView('map')">Open Map</button>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <h3>Export</h3>
+                            <p class="smallmuted">Export reports</p>
+                            <div style="margin-top:10px" class="controls">
+                                <button id="exportProjects">Export Projects (CSV)</button>
+                                <button id="exportFarmers" class="secondary">Export Farmers (CSV)</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- list previews -->
+                <div class="card" style="margin-top:8px">
+                    <h3>Recent Project Updates</h3>
+                    <div id="recentUpdates" class="list smallmuted" style="margin-top:8px"></div>
+                </div>
+            </section>
+
+            <!-- Projects -->
+            <section id="projectsView" class="hidden">
+                <div class="card">
+                    <div class="row">
+                        <h2>Projects</h2>
+                        <div class="controls">
+                            <button id="newProjectBtn">Create Project</button>
+                            <button id="refreshProjects" class="secondary">Refresh</button>
+                        </div>
+                    </div>
+                    <div id="projectsList" class="list" style="margin-top:8px"></div>
+                </div>
+            </section>
+
+            <!-- Roads -->
+            <section id="roadsView" class="hidden">
+                <div class="card">
+                    <div class="row">
+                        <h2>Road Development</h2>
+                        <div>
+                            <button id="newRoadUpdate">Add Road Update</button>
+                        </div>
+                    </div>
+                    <div id="roadsList" class="list" style="margin-top:8px"></div>
+                </div>
+            </section>
+
+            <!-- Farmers -->
+            <section id="farmersView" class="hidden">
+                <div class="card">
+                    <div class="row">
+                        <h2>Farmers & Claims</h2>
+                        <div class="controls">
+                            <button id="newClaimBtn">New Loss Claim</button>
+                            <button id="viewClaims" class="secondary">View Claims</button>
+                        </div>
+                    </div>
+                    <div id="farmersList" class="list" style="margin-top:8px"></div>
+                </div>
+            </section>
+
+            <!-- Budget -->
+            <section id="budgetView" class="hidden">
+                <div class="card">
+                    <h2>Budget & Fund Tracking</h2>
+                    <div style="margin-top:8px" class="two">
+                        <div>
+                            <label>Project</label>
+                            <select id="budgetProject"></select>
+                            <div style="margin-top:8px" id="budgetDetails" class="card smallmuted"></div>
+                        </div>
+                        <div>
+                            <h3>Request Additional Funds</h3>
+                            <div class="form" style="margin-top:8px">
+                                <label>Reason</label>
+                                <input id="fundReason" />
+                                <label>Amount (₹)</label>
+                                <input id="fundAmount" type="number" />
+                                <div class="controls">
+                                    <button id="requestFunds">Request</button>
+                                </div>
+                                <div id="fundRequestMsg" class="smallmuted" style="margin-top:6px"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Map -->
+            <section id="mapView" class="hidden">
+                <div class="card">
+                    <div class="row">
+                        <h2>Geo-Mapping (Browser Geolocation)</h2>
+                        <div class="controls">
+                            <button id="getLocation">Get My Location</button>
+                            <button id="measurePath" class="secondary">Measure Path (simulate)</button>
+                        </div>
+                    </div>
+                    <div id="mapArea" style="height:380px;margin-top:8px;border-radius:10px;background:linear-gradient(180deg,#fff,#f8fafc);display:flex;align-items:center;justify-content:center;flex-direction:column">
+                        <div class="smallmuted">Map placeholder — browser geolocation will add a blue dot</div>
+                        <div id="mapPins" style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Admin -->
+            <section id="adminView" class="hidden">
+                <div class="card">
+                    <h2>Admin Panel</h2>
+                    <div style="margin-top:8px" class="form">
+                        <label>Approve Pending Updates</label>
+                        <div id="approvalQueue" class="list smallmuted"></div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <footer>Prototype — not for production. Uses browser localStorage to simulate offline queue & simple audit trail.</footer>
+    </div>
+
+    <!-- MODAL (re-used) -->
+    <div id="modalRoot" class="hidden"></div>
+
+    <script>
+        /************************************************************************
+         * E-Rural Impact — Single-file prototype
+         * - Local in-memory sample data + persisted queue in localStorage
+         * - OTP simulated; role detection rudimentary
+         * - Offline queue stores "submissions" and can be "synced"
+         * - GPS uses Navigator.geolocation
+         *************************************************************************/
+
+        // ---------- Sample data ----------
+        const sampleProjects = [{
+            id: 'P-001',
+            name: 'Village Road A',
+            type: 'Road',
+            village: 'Bhati',
+            progress: 45,
+            budget: 1200000,
+            used: 540000,
+            status: 'In Progress'
+        }, {
+            id: 'P-002',
+            name: 'New Primary School',
+            type: 'School',
+            village: 'Rohini',
+            progress: 10,
+            budget: 800000,
+            used: 80000,
+            status: 'In Progress'
+        }, {
+            id: 'P-003',
+            name: 'Health Center Renovation',
+            type: 'Hospital',
+            village: 'Kheri',
+            progress: 100,
+            budget: 500000,
+            used: 500000,
+            status: 'Completed'
+        }, ];
+
+        const sampleFarmers = [{
+            id: 'F-1001',
+            name: 'Ram Prasad',
+            village: 'Bhati',
+            crop: 'Wheat',
+            claims: []
+        }, {
+            id: 'F-1002',
+            name: 'Lata Devi',
+            village: 'Rohini',
+            crop: 'Rice',
+            claims: []
+        }];
+
+        // Offline queue persisted under this key
+        const QUEUE_KEY = 'erural_queue_v1';
+        const USER_KEY = 'erural_user_v1';
+        // State
+        let state = {
+            user: JSON.parse(localStorage.getItem(USER_KEY)) || null,
+            projects: JSON.parse(localStorage.getItem('erural_projects')) || sampleProjects,
+            farmers: JSON.parse(localStorage.getItem('erural_farmers')) || sampleFarmers,
+            queue: JSON.parse(localStorage.getItem(QUEUE_KEY)) || []
+        };
+
+        // ---------- Helpers ----------
+        function $(id) {
+            return document.getElementById(id);
+        }
+
+        function persist() {
+            localStorage.setItem(QUEUE_KEY, JSON.stringify(state.queue));
+            localStorage.setItem('erural_projects', JSON.stringify(state.projects));
+            localStorage.setItem('erural_farmers', JSON.stringify(state.farmers));
+            if (state.user) localStorage.setItem(USER_KEY, JSON.stringify(state.user));
+        }
+
+        function showView(view) {
+            // nav active
+            document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+            // hide all sections
+            ['dashboard', 'projects', 'roads', 'farmers', 'budget', 'map', 'admin'].forEach(v => {
+                const el = $(v + 'View');
+                if (el) el.classList.toggle('hidden', v !== view);
+            });
+        }
+
+        function openModal(html) {
+            const root = $('modalRoot');
+            root.innerHTML = '<div class="modal" role="dialog" aria-modal="true"><div class="card">' + html + '</div></div>';
+            root.classList.remove('hidden');
+            // close on background click
+            root.querySelector('.modal').addEventListener('click', (e) => {
+                if (e.target.classList.contains('modal')) closeModal();
+            });
+        }
+
+        function closeModal() {
+            $('modalRoot').classList.add('hidden');
+            $('modalRoot').innerHTML = '';
+        }
+
+        function setUserUI() {
+            const badge = $('userBadge');
+            if (state.user) {
+                badge.textContent = `${state.user.name} — ${state.user.role}`;
+                $('logoutBtn').classList.remove('hidden');
+                if (state.user.role === 'admin') $('adminNav').classList.remove('hidden');
+                else $('adminNav').classList.add('hidden');
+                $('loginSection').classList.add('hidden');
+            } else {
+                badge.textContent = 'Not logged in';
+                $('logoutBtn').classList.add('hidden');
+                $('adminNav').classList.add('hidden');
+                $('loginSection').classList.remove('hidden');
+            }
+        }
+
+        function updateQueueUI() {
+            $('queueCount').textContent = state.queue.length;
+        }
+
+        // ---------- Login / OTP (simulated) ----------
+        $('requestOtp').addEventListener('click', () => {
+            const id = $('identifier').value.trim();
+            if (!id) {
+                alert('Enter an identifier');
+                return;
+            }
+            // simulate OTP send
+            $('otpArea').classList.remove('hidden');
+            // pseudo-OTP printed in console for dev convenience
+            console.log('Simulated OTP: 123456 for', id);
+            $('loginHint').textContent = 'OTP sent (simulated). Enter 123456.';
+        });
+        $('cancelOtp').addEventListener('click', () => {
+            $('otpArea').classList.add('hidden');
+            $('loginHint').textContent = 'You can pick a role or let the system auto-detect from identifier pattern.';
+        });
+        $('verifyOtp').addEventListener('click', () => {
+            const otp = $('otp').value.trim();
+            if (otp !== '123456') {
+                alert('Invalid OTP (enter 123456 in this prototype)');
+                return;
+            }
+            // determine role
+            const chosen = $('roleSelect').value;
+            let role = 'citizen';
+            if (chosen === 'auto') {
+                const id = $('identifier').value.trim();
+                if (/^admin/i.test(id) || id.includes('gov')) role = 'admin';
+                else if (/^91\d{10}$/.test(id) || id.length > 8) role = 'field';
+                else role = 'citizen';
+            } else role = chosen;
+            // set user
+            state.user = {
+                id: 'U-' + Math.floor(Math.random() * 9000 + 1000),
+                name: 'User ' + (Math.random() * 100 | 0),
+                role
+            };
+            persist();
+            setUserUI();
+            renderAll();
+            $('otpArea').classList.add('hidden');
+            $('identifier').value = '';
+            $('otp').value = '';
+            alert('Logged in as ' + role);
+        });
+
+        $('logoutBtn').addEventListener('click', () => {
+            // prompt to sync pending data
+            if (state.queue.length) {
+                if (!confirm('You have pending offline items. Sync before logout?')) {
+                    // continue logout
+                } else {
+                    simulateSync();
+                }
+            }
+            state.user = null;
+            persist();
+            setUserUI();
+            renderAll();
+        });
+
+        // ---------- Navigation ----------
+        document.querySelectorAll('.nav button').forEach(btn => {
+            btn.addEventListener('click', () => showView(btn.dataset.view));
+        });
+
+        // Quick actions
+        $('quickUpdate').addEventListener('click', () => showAddUpdateModal());
+        $('quickIssue').addEventListener('click', () => showIssueModal());
+        $('quickClaim').addEventListener('click', () => showClaimModal());
+
+        // ---------- Projects ----------
+        function renderProjectsList() {
+            const list = $('projectsList');
+            list.innerHTML = '';
+            state.projects.forEach(p => {
+                const el = document.createElement('div');
+                el.className = 'card row';
+                el.innerHTML = `<div>
+        <div style="font-weight:700">${p.name} <span class="smallmuted">(${p.id})</span></div>
+        <div class="smallmuted">${p.village} • ${p.type} • ${p.status}</div>
+        <div class="smallmuted">Progress: ${p.progress}% • Budget: ₹${p.budget.toLocaleString()}</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-direction:column;align-items:flex-end">
+        <button onclick="viewProject('${p.id}')">Open</button>
+        <button onclick="addProjectUpdate('${p.id}')" class="secondary">Add Update</button>
+      </div>`;
+                list.appendChild(el);
+            });
+        }
+
+        window.viewProject = function(id) {
+            const p = state.projects.find(x => x.id === id);
+            openModal(`<h3>${p.name} <small class="smallmuted">${p.id}</small></h3>
+      <div class="smallmuted">Village: ${p.village} • Type: ${p.type}</div>
+      <div style="margin-top:10px">Progress: <strong>${p.progress}%</strong></div>
+      <div class="row" style="margin-top:10px">
+        <div class="controls">
+          <button onclick="addProjectUpdate('${p.id}')">Add Update</button>
+          <button onclick="closeModal()" class="secondary">Close</button>
+        </div>
+      </div>`);
+        }
+
+        window.addProjectUpdate = function(id) {
+            closeModal();
+            showAddUpdateModal(id);
+        }
+
+        $('newProjectBtn').addEventListener('click', () => {
+            openModal(`<h3>Create Project</h3>
+      <div class="form">
+        <label>Name</label><input id="np_name" />
+        <label>Village</label><input id="np_village" />
+        <label>Type</label><input id="np_type" />
+        <label>Budget (₹)</label><input id="np_budget" type="number" />
+        <div class="controls"><button id="createProjectConfirm">Create</button><button onclick="closeModal()" class="secondary">Cancel</button></div>
+      </div>`);
+            document.getElementById('createProjectConfirm').addEventListener('click', () => {
+                const name = $('np_name').value.trim();
+                const village = $('np_village').value.trim();
+                const type = $('np_type').value.trim();
+                const budget = Number($('np_budget').value) || 0;
+                if (!name || !village) {
+                    alert('enter name & village');
+                    return;
+                }
+                const p = {
+                    id: 'P-' + Math.floor(Math.random() * 9000 + 100),
+                    name,
+                    village,
+                    type,
+                    progress: 0,
+                    budget,
+                    used: 0,
+                    status: 'Pending'
+                };
+                state.projects.push(p);
+                persist();
+                renderAll();
+                closeModal();
+            });
+        });
+
+        // ---------- Road updates ----------
+        $('newRoadUpdate').addEventListener('click', () => showRoadUpdateModal());
+
+        function renderRoadsList() {
+            const list = $('roadsList');
+            list.innerHTML = '';
+            state.projects.filter(p => p.type === 'Road' || p.name.toLowerCase().includes('road')).forEach(r => {
+                const el = document.createElement('div');
+                el.className = 'card row';
+                el.innerHTML = `<div><div style="font-weight:700">${r.name}</div><div class="smallmuted">Progress: ${r.progress}% • ${r.village}</div></div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <button onclick="showRoadUpdateForm('${r.id}')">Update</button>
+      </div>`;
+                list.appendChild(el);
+            });
+        }
+
+        window.showRoadUpdateForm = function(pid) {
+            closeModal();
+            showRoadUpdateModal(pid);
+        }
+
+        // ---------- Farmers & Claims ----------
+        function renderFarmersList() {
+            const list = $('farmersList');
+            list.innerHTML = '';
+            state.farmers.forEach(f => {
+                const el = document.createElement('div');
+                el.className = 'card';
+                el.innerHTML = `<div class="row"><div>
+        <div style="font-weight:700">${f.name} <span class="smallmuted">${f.id}</span></div>
+        <div class="smallmuted">${f.village} • Crop: ${f.crop}</div>
+        <div class="smallmuted">Claims: ${f.claims.length}</div>
+      </div><div style="display:flex;gap:8px;align-items:center">
+        <button onclick="startClaimFor('${f.id}')">New Claim</button>
+      </div></div>`;
+                list.appendChild(el);
+            });
+        }
+
+        window.startClaimFor = function(fid) {
+            showClaimModal(fid);
+        }
+
+        // ---------- Budget ----------
+        function renderBudget() {
+            const sel = $('budgetProject');
+            sel.innerHTML = '';
+            state.projects.forEach(p => {
+                const o = document.createElement('option');
+                o.value = p.id;
+                o.textContent = `${p.name} (${p.id})`;
+                sel.appendChild(o);
+            });
+            document.getElementById('budgetDetails').innerHTML = 'Select a project to view budget details';
+            sel.addEventListener('change', () => {
+                const id = sel.value;
+                const p = state.projects.find(x => x.id === id);
+                if (p) {
+                    document.getElementById('budgetDetails').innerHTML = `<div>Allotted: ₹${p.budget.toLocaleString()}<br/>Used: ₹${p.used.toLocaleString()}<br/>Balance: ₹${(p.budget-p.used).toLocaleString()}</div>`;
+                }
+            });
+        }
+
+        $('requestFunds').addEventListener('click', () => {
+            if (!state.user || state.user.role !== 'admin') {
+                alert('Only admins can request funds in this prototype.');
+                return;
+            }
+            const reason = $('fundReason').value.trim();
+            const amt = Number($('fundAmount').value) || 0;
+            if (!reason || amt <= 0) {
+                alert('Enter reason and amount');
+                return;
+            }
+            // create a queued fund request
+            const item = {
+                type: 'fund_request',
+                id: 'FR-' + Date.now(),
+                user: state.user.id,
+                reason,
+                amount: amt,
+                date: new Date().toISOString()
+            };
+            state.queue.push(item);
+            persist();
+            updateQueueUI();
+            $('fundRequestMsg').textContent = 'Request queued offline (simulate sync to actually submit).';
+        });
+
+        // ---------- Map / Geolocation ----------
+        $('getLocation').addEventListener('click', () => {
+            if (!navigator.geolocation) return alert('Geolocation not supported');
+            navigator.geolocation.getCurrentPosition(pos => {
+                const {
+                    latitude,
+                    longitude
+                } = pos.coords;
+                addMapPin({
+                    type: 'You',
+                    label: `You @ ${latitude.toFixed(4)},${longitude.toFixed(4)}`,
+                    lat: latitude,
+                    lon: longitude
+                });
+                alert('Location captured');
+            }, err => {
+                alert('Error getting location: ' + err.message)
+            });
+        });
+
+        function addMapPin(pin) {
+            const area = $('mapPins');
+            const el = document.createElement('div');
+            el.className = 'chip';
+            el.textContent = pin.label;
+            area.appendChild(el);
+        }
+
+        $('measurePath').addEventListener('click', () => {
+            // simulate drawing path & auto-save geometry
+            const poly = [{
+                lat: 27.1,
+                lon: 78.5
+            }, {
+                lat: 27.12,
+                lon: 78.53
+            }, {
+                lat: 27.15,
+                lon: 78.57
+            }];
+            // store in queue as proposed project geometry
+            const item = {
+                type: 'geometry',
+                id: 'G-' + Date.now(),
+                poly,
+                user: state.user ? state.user.id : 'anon',
+                date: new Date().toISOString()
+            };
+            state.queue.push(item);
+            persist();
+            updateQueueUI();
+            alert('Path measured and queued. Sync to save on server.');
+        });
+
+        // ---------- Offline queue & Sync ----------
+        $('syncBtn').addEventListener('click', () => simulateSync());
+
+        function simulateSync() {
+            if (!state.queue.length) {
+                alert('Nothing to sync.');
+                return;
+            }
+            // pretend to send to server: we'll process queue locally and convert items into state changes, and log audit records
+            while (state.queue.length) {
+                const item = state.queue.shift();
+                try {
+                    if (item.type === 'fund_request') {
+                        // create a simple record in projects or logs (admin needed)
+                        console.log('Processing fund request', item);
+                        // in real app this triggers approve/reject workflow
+                    } else if (item.type === 'project_update' && item.projectId) {
+                        // apply update to project
+                        const p = state.projects.find(x => x.id === item.projectId);
+                        if (p) {
+                            p.progress = Math.min(100, Math.max(p.progress, item.progress || p.progress));
+                            p.used = (p.used || 0) + (item.cost || 0);
+                            p.status = p.progress >= 100 ? 'Completed' : 'In Progress';
+                            // save update into project's internal log (quick)
+                            p.lastUpdate = item;
+                        }
+                    } else if (item.type === 'claim') {
+                        // add claim to farmer or create new claim record
+                        if (item.farmerId) {
+                            const f = state.farmers.find(x => x.id === item.farmerId);
+                            if (f) f.claims.push(item);
+                        } else {
+                            // store as general claim
+                            state.farmers.push({
+                                id: 'F-' + (Math.random() * 9000 | 0),
+                                name: item.farmerName || 'Unknown',
+                                village: item.village || 'Unknown',
+                                crop: item.crop || '',
+                                claims: [item]
+                            });
+                        }
+                    } else if (item.type === 'geometry') {
+                        console.log('Saved geometry', item);
+                    } else {
+                        console.log('Unknown queued item', item);
+                    }
+                } catch (e) {
+                    console.error('Error applying queued item', e);
+                }
+            }
+            persist();
+            updateQueueUI();
+            renderAll();
+            alert('Sync complete (simulated). All queued items processed locally.');
+        }
+
+        // ---------- Add Update / Claim modals ----------
+        function showAddUpdateModal(projectId) {
+            openModal(`<h3>Add Project Update</h3>
+      <div class="form">
+        <label>Project</label>
+        <select id="upd_project">${state.projects.map(p=>`<option value="${p.id}">${p.name} (${p.id})</option>`).join('')}</select>
+        <label>Progress %</label><input id="upd_progress" type="number" value="10" />
+        <label>Work Done (short)</label><input id="upd_text" />
+        <label>Attach Photo (optional)</label><input id="upd_photo" type="file" accept="image/*" />
+        <div class="controls"><button id="addUpdateConfirm">Submit</button><button onclick="closeModal()" class="secondary">Cancel</button></div>
+      </div>`);
+    if(projectId) $('upd_project').value = projectId;
+    document.getElementById('addUpdateConfirm').addEventListener('click', ()=>{
+      const pid = $('upd_project').value; const progress = Number($('upd_progress').value) || 0; const text = $('upd_text').value.trim();
+      // try to capture geolocation (best-effort)
+      const done = (geo)=> {
+        const item = { type:'project_update', id:'U-'+Date.now(), projectId:pid, progress, text, geo, date:new Date().toISOString(), user: state.user ? state.user.id : 'anon' };
+        // push to queue to simulate offline-first
+        state.queue.push(item); persist(); updateQueueUI(); renderAll(); closeModal();
+        alert('Update queued. Sync to apply to server.');
+      };
+      if(navigator.geolocation){
+        navigator.geolocation.getCurrentPosition(pos=> done({lat:pos.coords.latitude,lon:pos.coords.longitude}), ()=> done(null), {timeout:5000});
+      } else done(null);
+    });
+  }
+
+  function showRoadUpdateModal(projectId){
+    openModal(`<h3>Road Status Update</h3>
+      <div class="form">
+        <label>Project</label>
+        <select id="road_project">${state.projects.filter(p=>p.type==='Road' || p.name.toLowerCase().includes('road')).map(p=>`<option value="${p.id}">${p.name} (${p.id})</option>`).join('')}</select>
+        <label>Progress %</label><input id="road_progress" type="number" value="5" />
+        <label>Estimated days left</label><input id="road_days" type="number" />
+        <label>Attach Photo</label><input id="road_photo" type="file" accept="image/*" />
+        <div class="controls"><button id="roadUpdateConfirm">Submit</button><button onclick="closeModal()" class="secondary">Cancel</button></div>
+      </div>`);
+    if(projectId) $('road_project').value=projectId;
+    document.getElementById('roadUpdateConfirm').addEventListener('click', ()=>{
+      const pid = $('road_project').value; const progress = Number($('road_progress').value)||0; const days = Number($('road_days').value)||0;
+      // geotag & queue
+      const done = (geo)=> {
+        const item = { type:'project_update', projectId:pid, progress, days, geo, date:new Date().toISOString(), user: state.user ? state.user.id : 'anon' };
+        state.queue.push(item); persist(); updateQueueUI(); renderAll(); closeModal();
+        alert('Road update queued with GPS (if available). Sync to apply.');
+      };
+      if(navigator.geolocation) navigator.geolocation.getCurrentPosition(pos=>done({lat:pos.coords.latitude,lon:pos.coords.longitude}), ()=>done(null));
+      else done(null);
+    });
+  }
+
+  function showIssueModal(){
+    openModal(`<h3>Report Issue / Citizen Feedback</h3>
+      <div class="form">
+        <label>Category</label><select id="issue_cat"><option>Road</option><option>Water</option><option>School</option><option>Other</option></select>
+        <label>Description</label><textarea id="issue_desc"></textarea>
+        <label>Attach Photo</label><input id="issue_photo" type="file" accept="image/*" />
+        <div class="controls"><button id="issueSend">Send</button><button onclick="closeModal()" class="secondary">Cancel</button></div>
+      </div>`);
+    document.getElementById('issueSend').addEventListener('click', ()=>{
+      const cat = $('issue_cat').value; const desc = $('issue_desc').value.trim();
+      if(!desc) return alert('Add a description');
+      const done = (geo)=>{
+        const item = { type:'issue', id:'ISS-'+Date.now(), category:cat, description:desc, geo, date:new Date().toISOString(), user: state.user ? state.user.id : 'anon' };
+        state.queue.push(item); persist(); updateQueueUI(); renderAll(); closeModal();
+        alert('Issue reported (queued). You will get a tracking ID after sync.');
+      };
+      if(navigator.geolocation) navigator.geolocation.getCurrentPosition(pos=>done({lat:pos.coords.latitude,lon:pos.coords.longitude}), ()=>done(null));
+      else done(null);
+    });
+  }
+
+  function showClaimModal(forFarmerId){
+    openModal(`<h3>New Farmer Loss Claim</h3>
+      <div class="form">
+        <label>Farmer (leave blank to create new)</label><select id="claim_farmer"><option value="">-- Create New --</option>${state.farmers.map(f=>`<option value="${f.id}">${f.name} (${f.id})</option>`).join('')}</select>
+        <label>Farmer Name (if new)</label><input id="claim_name" />
+        <label>Village</label><input id="claim_village" />
+        <label>Crop</label><input id="claim_crop" />
+        <label>Incident Date</label><input id="claim_date" type="date" />
+        <label>Loss Amount (₹)</label><input id="claim_amount" type="number" />
+        <label>Attach Photo / Document</label><input id="claim_attach" type="file" accept="image/*,.pdf" />
+        <div class="controls"><button id="claimSubmit">Submit Claim</button><button onclick="closeModal()" class="secondary">Cancel</button></div>
+      </div>`);
+    if(forFarmerId) $('claim_farmer').value = forFarmerId;
+    document.getElementById('claimSubmit').addEventListener('click', ()=>{
+      const fid = $('claim_farmer').value; const name = $('claim_name').value.trim(); const village = $('claim_village').value.trim();
+      const crop = $('claim_crop').value.trim(); const date = $('claim_date').value; const amt = Number($('claim_amount').value)||0;
+      if(!fid && !name) return alert('Select or enter farmer name');
+      const item = { type:'claim', id:'C-'+Date.now(), farmerId: fid || null, farmerName: name || null, village, crop, incidentDate: date, amount: amt, status:'Submitted', date:new Date().toISOString(), user: state.user ? state.user.id : 'anon' };
+      state.queue.push(item); persist(); updateQueueUI(); renderAll(); closeModal();
+      alert('Claim queued. You will get a tracking ID once synced.');
+    });
+  }
+
+  // ---------- Exports ----------
+  function toCSV(rows, headers){
+    const esc = v => '"'+String(v || '').replace(/"/g,'""')+'"';
+    const out = [headers.map(h=>esc(h)).join(',')];
+    rows.forEach(r=> out.push(headers.map(h=>esc(r[h])).join(',')));
+    return out.join('\\n');
+  }
+
+  $('exportProjects').addEventListener('click', ()=>{
+    const rows = state.projects.map(p=>({ id:p.id, name:p.name, village:p.village, type:p.type, progress:p.progress, budget:p.budget, used:p.used, status:p.status }));
+    const csv = toCSV(rows, ['id','name','village','type','progress','budget','used','status']);
+    downloadFile(csv, 'projects.csv');
+  });
+  $('exportFarmers').addEventListener('click', ()=>{
+    const rows = state.farmers.map(f=>({ id:f.id, name:f.name, village:f.village, crop:f.crop, claims: (f.claims||[]).length }));
+    const csv = toCSV(rows, ['id','name','village','crop','claims']);
+    downloadFile(csv,'farmers.csv');
+  });
+
+  function downloadFile(text, filename){
+    const blob = new Blob([text], {type:'text/csv;charset=utf-8;'}); const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = filename; a.click(); URL.revokeObjectURL(url);
+  }
+
+  // ---------- Approvals (Admin) ----------
+  function renderApprovalQueue(){
+    const q = $('approvalQueue'); q.innerHTML='';
+    // show queued updates as items an admin could approve
+    const pending = state.queue.filter(i=>i.type==='project_update' || i.type==='issue' || i.type==='claim');
+    if(!pending.length){ q.textContent = 'No pending items in the offline queue. (Queue is used to simulate incoming items.)'; return; }
+    pending.forEach((it, idx)=>{
+      const el = document.createElement('div'); el.className='card';
+      el.innerHTML = `<div><div style="font-weight:700">${it.type.toUpperCase()} • ${it.id || ''}</div>
+        <div class="smallmuted">${it.date} • by ${it.user}</div>
+        <div style="margin-top:8px">${JSON.stringify(it).slice(0,260)}${JSON.stringify(it).length>260?'...':''}</div>
+        <div style="margin-top:8px" class="controls"><button onclick="approveQueueItem(${idx})">Approve</button><button onclick="rejectQueueItem(${idx})" class="secondary">Reject</button></div>
+      </div>`;
+      q.appendChild(el);
+    });
+  }
+
+  window.approveQueueItem = function(index){
+    const item = state.queue.splice(index,1)[0];
+    // simple immediate apply for project_update or claim
+    if(item.type==='project_update' && item.projectId){
+      const p = state.projects.find(x=>x.id===item.projectId);
+      if(p){ p.progress = Math.min(100, Math.max(p.progress, item.progress || p.progress)); p.used = (p.used||0) + (item.cost||0); p.status = p.progress>=100 ? 'Completed' : 'In Progress'; }
+    } else if(item.type==='claim'){
+      if(item.farmerId){
+        const f = state.farmers.find(x=>x.id===item.farmerId); if(f) f.claims.push(item);
+      } else {
+        state.farmers.push({ id:'F-'+(Math.random()*9000|0), name: item.farmerName||'Unknown', village:item.village||'Unknown', crop:item.crop||'', claims:[item]});
+      }
+    }
+    persist(); renderAll(); alert('Item approved and applied (simulated).');
+  }
+
+  window.rejectQueueItem = function(index){
+    const item = state.queue.splice(index,1)[0]; persist(); renderAll(); alert('Item rejected and removed from queue.');
+  }
+
+  // ---------- Rendering & startup ----------
+  function renderAll(){
+    // Dashboard KPIs
+    $('projectsCount').textContent = state.projects.length;
+    const totalUsed = state.projects.reduce((s,p)=>s + (p.used||0),0);
+    $('budgetUsed').textContent = '₹'+totalUsed.toLocaleString();
+    const openClaims = state.farmers.reduce((s,f)=>s + (f.claims ? f.claims.filter(c=>c.status!=='Compensated').length : 0),0);
+    $('openClaims').textContent = openClaims;
+    // recent updates: show last few queued updates
+    const recent = state.queue.slice(-6).reverse();
+    const ru = $('recentUpdates'); ru.innerHTML = '';
+    recent.forEach(it=>{
+      const el = document.createElement('div'); el.className='smallmuted';
+      el.textContent = `${it.type} • ${it.id || ''} • ${it.date ? new Date(it.date).toLocaleString() : ''}`;
+      ru.appendChild(el);
+    });
+
+    renderProjectsList(); renderRoadsList(); renderFarmersList(); renderBudget(); renderApprovalQueue();
+    updateQueueUI();
+    setUserUI();
+  }
+
+  // initial render
+  renderAll();
+
+  // Debug helper in global scope
+  window.__ERural = { state, persist, simulateSync };
+
+  // Warn about unsaved queue if leaving
+  window.addEventListener('beforeunload', (e)=>{
+    if(state.queue.length){
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  });
+
+  // Start in dashboard
+  showView('dashboard');
+    </script>
+</body>
+
+</html>
